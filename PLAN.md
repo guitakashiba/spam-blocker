@@ -1,7 +1,7 @@
 # Plan: Spam Blocker
 
 **Goal:** An Android app that blocks incoming calls from numbers not in the user's contacts.
-**Status:** Phase 4 in review
+**Status:** Phase 5 in review
 **Updated:** 2026-12-22
 
 ## Context
@@ -41,7 +41,7 @@
 - [x] (assistant) DataStore settings, Room history and allowlist. **Validate:** tests pass; an allowlisted number rings
 
 ### Phase 5: Interface
-- [ ] (assistant) Onboarding, home, history and allowlist screens. **Validate:** ViewModel tests and a full pass through the app
+- [x] (assistant) Onboarding, home, history and allowlist screens. **Validate:** ViewModel tests and a full pass through the app
 
 ### Phase 6: Real phone
 - [ ] (user) Install on a phone and test real calls. **Validate:** a contact rings, an unknown number is blocked, and it still works after a restart
@@ -66,3 +66,4 @@
 | 2026-12-22 | Domain rules | OK | 37 tests pass; `assembleDebug` and `lintDebug` still pass |
 | 2026-12-22 | First real block | OK | In the emulator, with the app closed: an unknown number was blocked and a contact rang. Silence mode did not ring. The permission check rejects `READ_CONTACTS` |
 | 2026-12-22 | Local storage | OK | In the emulator: a blocked call was saved, an allowlisted number rang, and with protection off an unknown number rang |
+| 2026-12-22 | User interface | OK | Full pass in the emulator, in English and Portuguese, light and dark: enable, block, allow from history, add, remove, silence, turn off |
