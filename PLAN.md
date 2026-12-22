@@ -1,7 +1,7 @@
 # Plan: Spam Blocker
 
 **Goal:** An Android app that blocks incoming calls from numbers not in the user's contacts.
-**Status:** Phase 8 in review. Compatibility tests are postponed
+**Status:** Phase 9 in review. Compatibility tests are postponed
 **Updated:** 2026-12-22
 
 ## Context
@@ -54,8 +54,8 @@
 - [x] (assistant) `RepeatedCallRule`, off by default, with a switch on the home screen. **Validate:** with the option on, the second call within 5 minutes rings; with it off, it is blocked
 
 ### Phase 9: Release
-- [ ] (user) Create the signing key and keep a backup. **Validate:** the key file and its password are stored outside the repository
-- [ ] (assistant) Signed release build, version 1.0.0. **Validate:** the signed APK blocks calls in the emulator
+- [x] (user) Create the signing key and keep a backup. **Validate:** the key file and its password are stored outside the repository
+- [x] (assistant) Signed release build, version 1.0.0. **Validate:** the signed APK blocks calls in the emulator
 - [ ] (user) Install the release on the phone. **Validate:** an unknown number is blocked
 
 ## Later ideas
@@ -80,3 +80,4 @@
 | 2026-12-22 | User interface | OK | Full pass in the emulator, in English and Portuguese, light and dark: enable, block, allow from history, add, remove, silence, turn off |
 | 2026-12-22 | Real phone | OK | Galaxy S25+ (Android 17, One UI 9), reported by the user: an unknown number was blocked, also after a restart; an allowed number and a contact rang |
 | 2026-12-22 | Repeated calls | OK | 62 unit tests and 9 storage tests pass. In the emulator, with the app closed: the second call rang with the option on and was blocked with it off |
+| 2026-12-22 | Signed release | OK | Version 1.0.0, 2.7 MB. In the emulator: an unknown number was blocked, the repeated call and a contact rang, and the history and allowlist worked |

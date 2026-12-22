@@ -167,7 +167,13 @@ The three tabs are switched in `MainScreen` without a navigation library, becaus
 | Emulator | Response mapping for each block mode; simulated calls from a contact, an unknown number and an allowlisted number |
 | Real phone | Final check, because manufacturers can change call behavior |
 
-## 10. Code conventions
+## 10. Release
+
+- R8 removes unused code and resources. Test the release APK in the emulator, because it can behave differently from the debug one.
+- The signing key and its password stay outside Git. `local.properties` points to them.
+- For each new version, increase `versionCode` and `versionName` in `app/build.gradle.kts`.
+
+## 11. Code conventions
 
 - Official Kotlin style. Everything in English, with UI text in `strings.xml` (English, plus Brazilian Portuguese).
 - Conventional Commits, such as `feat: add allowlist rule`. Small commits, one idea each.

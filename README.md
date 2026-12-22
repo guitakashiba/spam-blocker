@@ -65,6 +65,26 @@ The build also needs to find the Android SDK. Android Studio creates the `local.
 
 On macOS and Linux, use `./gradlew`.
 
+### Signed release
+
+`.\gradlew assembleRelease` builds the release in `app/build/outputs/apk/release`. Without a signing key, the APK is unsigned and cannot be installed.
+
+To sign it, create a file outside the repository, for example `C:/keys/keystore.properties`:
+
+```properties
+storeFile=C:/keys/spam-blocker.jks
+keyAlias=spam-blocker
+password=your-password
+```
+
+Then add its location to `local.properties`, which is not in Git:
+
+```properties
+signing.properties=C\:/keys/keystore.properties
+```
+
+Android only installs an update signed with the same key, so keep a backup of the key and its password.
+
 ### Simulating calls
 
 With the app running in the emulator, simulate an unknown caller:

@@ -1,4 +1,5 @@
 import com.android.build.api.artifact.SingleArtifact
+import java.util.Properties
 
 plugins {
     // AGP 9 compiles Kotlin by itself, so there is no kotlin-android plugin here.
@@ -8,6 +9,15 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
 }
+
+fun loadProperties(file: File) = Properties().apply {
+    if (file.exists()) file.inputStream().use(::load)
+}
+
+/** The signing key and its password stay outside Git. Without them, the release APK is built unsigned. */
+val signingProperties: Properties? = loadProperties(rootProject.file("local.properties"))
+    .getProperty("signing.properties")
+    ?.let { loadProperties(file(it)) }
 
 android {
     namespace = "com.spamblocker.app"
@@ -22,8 +32,28 @@ android {
         minSdk = 29
         targetSdk = 37
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        signingProperties?.let { properties ->
+            create("release") {
+                storeFile = file(properties.getProperty("storeFile"))
+                storePassword = properties.getProperty("password")
+                keyAlias = properties.getProperty("keyAlias")
+                keyPassword = properties.getProperty("password")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.findByName("release")
+        }
     }
 
     compileOptions {
