@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Spam Blocker</string>
+    <string name="home_placeholder">A proteção de chamadas chega em breve.</string>
+</resources>
