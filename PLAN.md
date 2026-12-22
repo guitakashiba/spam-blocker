@@ -1,7 +1,7 @@
 # Plan: Spam Blocker
 
 **Goal:** An Android app that blocks incoming calls from numbers not in the user's contacts.
-**Status:** Version 1 works on a real phone. Older Android versions are not tested yet
+**Status:** Version 1 works on a real phone. Compatibility tests are postponed
 **Updated:** 2026-12-22
 
 ## Context
@@ -46,7 +46,7 @@
 ### Phase 6: Real phone
 - [x] (user) Install on a phone and test real calls. **Validate:** a contact rings, an unknown number is blocked, and it still works after a restart
 
-### Phase 7: Compatibility
+### Phase 7: Compatibility (postponed)
 - [ ] (assistant) Repeat the call tests in the emulator with Android 10 (the oldest supported version) and Android 13. **Validate:** the same results as on Android 17
 - [ ] (user) Test on phones from other manufacturers, when available. **Validate:** blocking still works after a restart
 
