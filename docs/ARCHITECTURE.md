@@ -1,0 +1,158 @@
+# Architecture
+
+Android app that blocks spam calls. Version 1 blocks every incoming call from a number that is not in the user's contacts.
+
+## 1. Platform rules that shape the design
+
+The app uses the official [`CallScreeningService`](https://developer.android.com/reference/android/telecom/CallScreeningService) and holds the `ROLE_CALL_SCREENING` role. The user keeps their normal phone app.
+
+| Platform rule | Effect on the design |
+|---|---|
+| Without `READ_CONTACTS`, the system only sends us calls from numbers **not in the contacts** | The app needs no contacts permission. Being asked to screen a call already means "not a contact" |
+| We must respond within 5 seconds, or our response is ignored | Decide from local data only, never from the network. Use an internal limit of 2 seconds |
+| Restricted, unknown, unavailable and payphone callers are **not sent to us** | Hidden numbers cannot be blocked this way. The UI must say so |
+| Only `tel:` calls are screened | Calls inside apps such as WhatsApp are out of scope |
+| Outgoing calls are also sent to us | Ignore everything that is not `DIRECTION_INCOMING` |
+
+### Invariant: never request `READ_CONTACTS`
+
+If the app held this permission, the system would start sending calls from contacts too, and `UnknownCallerRule` would block them. An automated check on the merged manifest protects this, because a library could add the permission without us noticing. If a future feature needs contacts, add an explicit contact rule first.
+
+## 2. Stack
+
+| Concern | Choice | Why |
+|---|---|---|
+| Language | Kotlin | Standard for Android |
+| UI | Jetpack Compose, Material 3 | Current UI toolkit, less code than XML |
+| Async | Coroutines, Flow | Reactive state from database to screen |
+| Dependency injection | Hilt | Supports injection into a `Service`; checked at compile time |
+| Database | Room 2.8 | Call history and allowlist. Room 3 is stable, but its multiplatform features are not needed here |
+| Settings | DataStore Preferences | Async and safe replacement for SharedPreferences |
+| Tests | JUnit, coroutines-test, Turbine | Fast tests with hand-written fakes, no mocking library |
+| Build | Gradle Kotlin DSL, version catalog | One place for all versions |
+
+- `minSdk 29` (Android 10): first version with `ROLE_CALL_SCREENING`.
+- `compileSdk 37.2`: the current Compose libraries need 37.1 or later.
+- `targetSdk 37`: Google Play requires at least 36.
+
+Versions chosen on 2026-12-22: AGP 9.5.3 (needs Gradle 9.6+ and JDK 17+), Kotlin 2.4.21, KSP 2.3.16, Compose BOM 2026.12.00, Hilt 2.61, Room 2.8.5, DataStore 1.3.0, Lifecycle 2.11.1, Coroutines 1.11.0, Turbine 1.2.1. Hilt 2.61 does not support Kotlin 2.5 yet. `gradle/libs.versions.toml` is the source of truth.
+
+## 3. Modules and layers
+
+Two Gradle modules. `:domain` is pure Kotlin, so the compiler prevents business rules from depending on Android.
+
+```text
+:app  ──depends on──▶  :domain
+
+:domain                             pure Kotlin
+  model/        IncomingCall, PhoneNumber, CallDecision, BlockMode, ScreeningSettings
+  rule/         CallRule, ProtectionDisabledRule, AllowlistRule, UnknownCallerRule
+  repository/   SettingsRepository, AllowlistRepository, CallHistoryRepository (interfaces)
+  usecase/      ScreenCallUseCase
+
+:app                                Android
+  telecom/      SpamCallScreeningService, CallResponseMapper, CallScreeningRoleManager
+  data/         Room, DataStore, repository implementations
+  ui/           onboarding/, home/, history/, allowlist/, theme/
+  di/           Hilt modules
+```
+
+More modules would add build overhead without benefit at this size.
+
+## 4. Call flow
+
+```text
+Incoming call from a number that is not a contact
+  │
+  ▼
+SpamCallScreeningService.onScreenCall
+  ├─ outgoing, or no readable number ─▶ allow
+  ▼
+ScreenCallUseCase (2 second limit)
+  │  rules in order; the first one with an opinion wins
+  ├─ 1. ProtectionDisabledRule   protection is off      ─▶ allow
+  ├─ 2. AllowlistRule            number is allowlisted  ─▶ allow
+  ├─ 3. UnknownCallerRule        not a contact          ─▶ block
+  └─ no opinion, error or timeout                       ─▶ allow
+  ▼
+respondToCall                    always first
+  ▼
+Save blocked call to history     afterwards; a failure here never affects the call
+```
+
+**Fail open:** if anything goes wrong, the call rings. Missing an important call is worse than receiving one spam call.
+
+### Block modes
+
+| Mode | Response | Result |
+|---|---|---|
+| `REJECT` (default) | `setDisallowCall(true)`, `setRejectCall(true)` | Call is disconnected |
+| `SILENCE` | `setSilenceCall(true)` | Call arrives without ringing |
+
+Blocked calls stay in the system call log, so the user can always find a wrongly blocked number.
+
+## 5. Core contracts
+
+```kotlin
+fun interface CallRule {
+    /** Returns a decision, or null when this rule has no opinion. */
+    suspend fun evaluate(call: IncomingCall): CallDecision?
+}
+
+sealed interface CallDecision {
+    data class Allow(val reason: AllowReason) : CallDecision
+    data class Block(val reason: BlockReason, val mode: BlockMode) : CallDecision
+}
+
+class ScreenCallUseCase(private val rules: List<CallRule>) {
+    suspend operator fun invoke(call: IncomingCall): CallDecision =
+        rules.firstNotNullOfOrNull { it.evaluate(call) }
+            ?: CallDecision.Allow(AllowReason.NO_RULE_MATCHED)
+}
+```
+
+The service owns the timeout and error handling. New behavior, such as blocking by prefix or allowing a second call within three minutes, is a new `CallRule` class added to the ordered list.
+
+## 6. Patterns
+
+| Pattern | Where | Purpose |
+|---|---|---|
+| Chain of Responsibility | `ScreenCallUseCase` and `CallRule` | Add rules without changing existing ones |
+| Repository | Interfaces in `:domain`, implementations in `:app` | Hide Room and DataStore; allow fakes in tests |
+| Use case | `ScreenCallUseCase` | Created only for real logic. Simple reads go from ViewModel to repository |
+| MVVM with one-way data flow | `ui/` | ViewModel exposes one `StateFlow<UiState>`; the screen sends events back |
+| Adapter | `telecom/` | Convert Android telecom types to domain types and back |
+| Dependency injection | Hilt | Constructor injection everywhere possible |
+
+## 7. Data
+
+- **Room `blocked_calls`:** `id`, `number`, `blocked_at`, `reason`, `mode`.
+- **Room `allowlist`:** `number` (primary key), `label`, `created_at`.
+- **DataStore:** `protection_enabled`, `block_mode`.
+
+Numbers are normalized before they are saved or compared. The same Brazilian number can arrive as `+5511999998888`, `011999998888` or `11999998888`. The approach will be driven by tests in the domain phase.
+
+**Privacy:** no `INTERNET` permission, no analytics, and no phone numbers in release logs. The database is excluded from cloud backup.
+
+## 8. Screens
+
+1. **Onboarding:** explains the app and requests the call screening role.
+2. **Home:** protection switch, block mode, and a warning when the role is missing.
+3. **History:** blocked calls, with an action to allow a number.
+4. **Allowlist:** add and remove numbers.
+
+## 9. Testing
+
+| Level | Covers |
+|---|---|
+| Unit, `:domain` | Each rule, rule order, default decision, number normalization |
+| Unit, `:app` | Response mapping, ViewModels, timeout and error fallback |
+| Manifest check | `READ_CONTACTS` and `INTERNET` are absent |
+| Emulator | Simulated calls from a contact, an unknown number and an allowlisted number |
+| Real phone | Final check, because manufacturers can change call behavior |
+
+## 10. Code conventions
+
+- Official Kotlin style. Everything in English, with UI text in `strings.xml` (English, plus Brazilian Portuguese).
+- Conventional Commits, such as `feat: add allowlist rule`. Small commits, one idea each.
+- Immutable models. No `!!`, no `GlobalScope`, no Android imports in `:domain`.
