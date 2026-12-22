@@ -16,7 +16,7 @@ The app uses the official [`CallScreeningService`](https://developer.android.com
 
 ### Invariant: never request `READ_CONTACTS`
 
-If the app held this permission, the system would start sending calls from contacts too, and `UnknownCallerRule` would block them. An automated check on the merged manifest protects this, because a library could add the permission without us noticing. If a future feature needs contacts, add an explicit contact rule first.
+If the app held this permission, the system would start sending calls from contacts too, and `UnknownCallerRule` would block them. The Gradle task `checkDebugForbiddenPermissions` (part of `check`) protects this, because a library could add the permission without us noticing. If a future feature needs contacts, add an explicit contact rule first.
 
 ## 2. Stack
 
@@ -51,7 +51,7 @@ Two Gradle modules. `:domain` is pure Kotlin, so the compiler prevents business 
   usecase/      ScreenCallUseCase
 
 :app                                Android
-  telecom/      SpamCallScreeningService, CallResponseMapper, CallScreeningRoleManager
+  telecom/      SpamCallScreeningService, CallScreener, CallResponseMapper, CallScreeningRoleManager
   data/         Room, DataStore, repository implementations
   ui/           onboarding/, home/, history/, allowlist/, theme/
   di/           Hilt modules
@@ -111,7 +111,7 @@ class ScreenCallUseCase(private val rules: List<CallRule>) {
 }
 ```
 
-The service owns the timeout and error handling. New behavior, such as blocking by prefix or allowing a second call within three minutes, is a new `CallRule` class added to the ordered list.
+`CallScreener`, in `:app`, owns the time limit and error handling, so both can be tested without Android. New behavior, such as blocking by prefix or allowing a second call within three minutes, is a new `CallRule` class added to the ordered list.
 
 ## 6. Patterns
 
@@ -154,9 +154,9 @@ National numbers are read as Brazilian. If the app needs other countries, replac
 | Level | Covers |
 |---|---|
 | Unit, `:domain` | Each rule, rule order, default decision, number normalization |
-| Unit, `:app` | Response mapping, ViewModels, timeout and error fallback |
+| Unit, `:app` | ViewModels, timeout and error fallback |
 | Manifest check | `READ_CONTACTS` and `INTERNET` are absent |
-| Emulator | Simulated calls from a contact, an unknown number and an allowlisted number |
+| Emulator | Response mapping for each block mode; simulated calls from a contact, an unknown number and an allowlisted number |
 | Real phone | Final check, because manufacturers can change call behavior |
 
 ## 10. Code conventions
