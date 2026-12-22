@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Never request READ_CONTACTS: the system would then send calls from contacts
-    to the app, and they would be blocked. See docs/ARCHITECTURE.md.
+    to the app, and they would be blocked. The build checks this. See docs/ARCHITECTURE.md.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -22,6 +22,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Only the system can start this service, because of the permission below. -->
+        <service
+            android:name=".telecom.SpamCallScreeningService"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>
