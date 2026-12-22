@@ -12,6 +12,7 @@ An Android app that blocks calls from numbers that are not in your contacts. It 
 
 - Blocks calls from unknown numbers, even when the app is closed
 - Rejects the call, or lets it arrive without ringing
+- Optionally lets a blocked number ring if it calls again within 5 minutes
 - Keeps a history of blocked calls
 - Lets you allow specific numbers, from the history or by typing them
 - Available in English and Brazilian Portuguese, with light and dark themes
@@ -27,7 +28,7 @@ A build check fails if the app ever requests the contacts or internet permission
 
 - Hidden numbers cannot be blocked, because Android does not send them to call screening apps.
 - Calls inside other apps, such as WhatsApp, are not screened.
-- Useful calls from unknown numbers, such as deliveries, are blocked too. Allow the number, silence calls instead of rejecting them, or turn protection off for a while.
+- Useful calls from unknown numbers, such as deliveries, are blocked too. Allow the number, let repeated calls ring, silence calls instead of rejecting them, or turn protection off for a while.
 - Numbers without a country code are read as Brazilian.
 - Android accepts only one caller ID and spam app at a time, so this app replaces any other.
 
@@ -80,7 +81,8 @@ For each call from an unknown number, Android starts a service in the app. The s
 
 1. Protection is off: allow
 2. The number is on the allowed list: allow
-3. Any other number: block
+3. The number was blocked in the last 5 minutes, and the option to let repeated calls ring is on: allow
+4. Any other number: block
 
 If something fails or takes more than 2 seconds, the call rings. Missing an important call is worse than receiving one spam call.
 

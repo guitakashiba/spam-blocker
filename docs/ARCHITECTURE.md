@@ -46,7 +46,8 @@ Two Gradle modules. `:domain` is pure Kotlin, so the compiler prevents business 
 
 :domain                             pure Kotlin
   model/        IncomingCall, PhoneNumber, CallDecision, ScreeningSettings, BlockedCall, AllowlistEntry
-  rule/         CallRule, defaultCallRules (the order), ProtectionDisabledRule, AllowlistRule, UnknownCallerRule
+  rule/         CallRule, defaultCallRules (the order), ProtectionDisabledRule, AllowlistRule,
+                RepeatedCallRule, UnknownCallerRule
   repository/   SettingsRepository, AllowlistRepository, CallHistoryRepository (interfaces)
   usecase/      ScreenCallUseCase
 
@@ -73,7 +74,8 @@ ScreenCallUseCase (2 second limit)
   │  rules in order; the first one with an opinion wins
   ├─ 1. ProtectionDisabledRule   protection is off      ─▶ allow
   ├─ 2. AllowlistRule            number is allowlisted  ─▶ allow
-  ├─ 3. UnknownCallerRule        not a contact          ─▶ block
+  ├─ 3. RepeatedCallRule         blocked in the last 5 minutes, if the option is on ─▶ allow
+  ├─ 4. UnknownCallerRule        not a contact          ─▶ block
   └─ no opinion, error or timeout                       ─▶ allow
   ▼
 respondToCall                    always first
@@ -112,7 +114,7 @@ class ScreenCallUseCase(private val rules: List<CallRule>) {
 }
 ```
 
-`CallScreener`, in `:app`, owns the time limit and error handling, so both can be tested without Android. New behavior, such as blocking by prefix or allowing a second call within three minutes, is a new `CallRule` class added to the ordered list.
+`CallScreener`, in `:app`, owns the time limit and error handling, so both can be tested without Android. New behavior, such as blocking by prefix, is a new `CallRule` class added to the ordered list.
 
 ## 6. Patterns
 
@@ -129,7 +131,7 @@ class ScreenCallUseCase(private val rules: List<CallRule>) {
 
 - **Room `blocked_calls`:** `id`, `number`, `blocked_at`, `reason`, `mode`.
 - **Room `allowlist`:** `number` (primary key), `label`, `created_at`.
-- **DataStore:** `protection_enabled`, `block_mode`. A damaged file goes back to the defaults.
+- **DataStore:** `protection_enabled`, `block_mode`, `allow_repeated_calls` (off by default, because some spam callers also insist). A damaged file goes back to the defaults.
 
 The files in `app/schemas` record each database version. When a table changes, increase the version in `AppDatabase` and add a migration.
 
@@ -150,7 +152,7 @@ National numbers are read as Brazilian. If the app needs other countries, replac
 The three tabs are switched in `MainScreen` without a navigation library, because they need no arguments or deep links.
 
 1. **Onboarding:** explains the app and requests the call screening role. Shown while the role is missing, unless the user skips it.
-2. **Home:** protection switch, block mode, or only a warning when the role is missing.
+2. **Home:** protection switch, block mode and repeated calls, or only a warning when the role is missing.
 3. **History:** blocked calls, with an action to allow a number.
 4. **Allowlist:** add and remove numbers.
 
