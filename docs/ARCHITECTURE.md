@@ -28,14 +28,14 @@ If the app held this permission, the system would start sending calls from conta
 | Dependency injection | Hilt | Supports injection into a `Service`; checked at compile time |
 | Database | Room 2.8 | Call history and allowlist. Room 3 is stable, but its multiplatform features are not needed here |
 | Settings | DataStore Preferences | Async and safe replacement for SharedPreferences |
-| Tests | JUnit, coroutines-test, Turbine | Fast tests with hand-written fakes, no mocking library |
+| Tests | JUnit, coroutines-test | Fast tests with hand-written fakes, shared by `:domain` test fixtures; no mocking library |
 | Build | Gradle Kotlin DSL, version catalog | One place for all versions |
 
 - `minSdk 29` (Android 10): first version with `ROLE_CALL_SCREENING`.
 - `compileSdk 37.2`: the current Compose libraries need 37.1 or later.
 - `targetSdk 37`: Google Play requires at least 36.
 
-Versions chosen on 2026-12-22: AGP 9.5.3 (needs Gradle 9.6+ and JDK 17+), Kotlin 2.4.21, KSP 2.3.16, Compose BOM 2026.12.00, Hilt 2.61, Room 2.8.5, DataStore 1.3.0, Lifecycle 2.11.1, Coroutines 1.11.0, Turbine 1.2.1. Hilt 2.61 does not support Kotlin 2.5 yet. `gradle/libs.versions.toml` is the source of truth.
+Versions chosen on 2026-12-22: AGP 9.5.3 (needs Gradle 9.6+ and JDK 17+), Kotlin 2.4.21, KSP 2.3.16, Compose BOM 2026.12.00, Hilt 2.61, Room 2.8.5, DataStore 1.3.0, Lifecycle 2.11.1, Coroutines 1.11.0. Hilt 2.61 does not support Kotlin 2.5 yet. `gradle/libs.versions.toml` is the source of truth.
 
 ## 3. Modules and layers
 
@@ -54,7 +54,7 @@ Two Gradle modules. `:domain` is pure Kotlin, so the compiler prevents business 
   telecom/      SpamCallScreeningService, CallScreener, BlockedCallRecorder, CallResponseMapper,
                 CallScreeningRoleManager
   data/         database/ (Room), settings/ (DataStore); each has its repository implementations
-  ui/           onboarding/, home/, history/, allowlist/, theme/
+  ui/           MainScreen (tabs), onboarding/, home/, history/, allowlist/, common/, theme/
   di/           Hilt modules
 ```
 
@@ -121,7 +121,7 @@ class ScreenCallUseCase(private val rules: List<CallRule>) {
 | Chain of Responsibility | `ScreenCallUseCase` and `CallRule` | Add rules without changing existing ones |
 | Repository | Interfaces in `:domain`, implementations in `:app` | Hide Room and DataStore; allow fakes in tests |
 | Use case | `ScreenCallUseCase` | Created only for real logic. Simple reads go from ViewModel to repository |
-| MVVM with one-way data flow | `ui/` | ViewModel exposes one `StateFlow<UiState>`; the screen sends events back |
+| MVVM with one-way data flow | `ui/` | ViewModel exposes the state as a `StateFlow`; the screen sends events back |
 | Adapter | `telecom/` | Convert Android telecom types to domain types and back |
 | Dependency injection | Hilt | Constructor injection everywhere possible |
 
@@ -147,8 +147,10 @@ National numbers are read as Brazilian. If the app needs other countries, replac
 
 ## 8. Screens
 
-1. **Onboarding:** explains the app and requests the call screening role.
-2. **Home:** protection switch, block mode, and a warning when the role is missing.
+The three tabs are switched in `MainScreen` without a navigation library, because they need no arguments or deep links.
+
+1. **Onboarding:** explains the app and requests the call screening role. Shown while the role is missing, unless the user skips it.
+2. **Home:** protection switch, block mode, or only a warning when the role is missing.
 3. **History:** blocked calls, with an action to allow a number.
 4. **Allowlist:** add and remove numbers.
 

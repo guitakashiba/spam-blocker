@@ -1,8 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Spam Blocker</string>
+    <string name="tab_home">Proteção</string>
+    <string name="tab_history">Histórico</string>
+    <string name="tab_allowlist">Permitidos</string>
+    <string name="onboarding_title">Bloqueie chamadas de desconhecidos</string>
+    <string name="onboarding_blocking">Chamadas de números fora dos seus contatos são bloqueadas, mesmo com o app fechado.</string>
+    <string name="onboarding_allowlist">Esperando uma entrega ou a ligação de um hospital? Permita números específicos ou desligue a proteção quando quiser.</string>
+    <string name="onboarding_privacy">O app não lê seus contatos e não usa a internet.</string>
     <string name="enable_protection">Ativar proteção</string>
-    <string name="role_held">Chamadas de números fora dos seus contatos são bloqueadas. Números ocultos não podem ser bloqueados.</string>
-    <string name="role_missing">Escolha este app para filtrar suas chamadas e bloquear números fora dos seus contatos.</string>
+    <string name="not_now">Agora não</string>
+    <string name="role_missing">As chamadas não estão sendo bloqueadas. Escolha este app para filtrar suas chamadas.</string>
     <string name="role_unavailable">Este aparelho não permite filtrar chamadas.</string>
+    <string name="protection">Bloquear desconhecidos</string>
+    <string name="protection_on">Só contatos e números permitidos podem ligar para você.</string>
+    <string name="protection_off">Todas as chamadas tocam normalmente.</string>
+    <string name="block_mode">Quando um desconhecido ligar</string>
+    <string name="mode_reject">Rejeitar a chamada</string>
+    <string name="mode_reject_description">A chamada é desligada.</string>
+    <string name="mode_silence">Silenciar a chamada</string>
+    <string name="mode_silence_description">A chamada aparece na tela sem tocar.</string>
+    <string name="hidden_numbers_note">O Android não permite que apps bloqueiem números ocultos. As chamadas bloqueadas também aparecem no registro do app de telefone.</string>
+    <string name="history_title">Chamadas bloqueadas</string>
+    <string name="history_empty">Nenhuma chamada bloqueada ainda.</string>
+    <string name="allow">Permitir</string>
+    <string name="allowed">Permitido</string>
+    <string name="allowlist_title">Números permitidos</string>
+    <string name="allowlist_empty">Os números adicionados aqui sempre podem ligar para você. Seus contatos já são permitidos.</string>
+    <string name="add_number">Adicionar número</string>
+    <string name="remove_number">Remover %1$s</string>
+    <string name="number">Telefone</string>
+    <string name="number_hint">Inclua o DDD.</string>
+    <string name="number_invalid">Digite um número de telefone.</string>
+    <string name="number_missing_area_code">Falta o DDD.</string>
+    <string name="name_optional">Nome (opcional)</string>
+    <string name="save">Salvar</string>
+    <string name="cancel">Cancelar</string>
 </resources>
