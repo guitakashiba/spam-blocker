@@ -1,13 +1,14 @@
 # Plan: Spam Blocker
 
 **Goal:** An Android app that blocks incoming calls from numbers not in the user's contacts.
-**Status:** Phase 1 done, awaiting review before phase 2
+**Status:** Phase 2 in review
 **Updated:** 2026-12-22
 
 ## Context
 - **Environment:** Windows 11, Git 2.56, Android Studio 2026.2.3 (bundled JDK 25), SDK in `C:\Android\Sdk`, emulator with Android 37.0.
 - **Material:** New project in `C:\dev\spam-blocker`. Design in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - **Working mode:** Claude writes one phase at a time and explains it. The user reviews before the next phase.
+- **Git:** one branch and one pull request per phase. Only the user merges.
 
 ## Review
 | Severity | Finding | Proposed action |
@@ -31,7 +32,7 @@
 - [x] (claude) Initialize Git; create `:app` and `:domain`, the version catalog and Hilt. **Validate:** `gradlew assembleDebug` passes and an empty app opens in the emulator
 
 ### Phase 2: Domain
-- [ ] (claude) Models, rules, `ScreenCallUseCase` and number normalization, with tests. **Validate:** `gradlew :domain:test`
+- [x] (claude) Models, rules, `ScreenCallUseCase` and number normalization, with tests. **Validate:** `gradlew :domain:test`
 
 ### Phase 3: First real block
 - [ ] (claude) Screening service, role request, response mapper, manifest check. **Validate:** in the emulator, an unknown number is blocked and a contact rings
@@ -62,3 +63,4 @@
 | 2026-12-22 | Second build | FAILED | Hilt 2.61 does not support Kotlin 2.5. Fixed with Kotlin 2.4.21 |
 | 2026-12-22 | Project skeleton | OK | `assembleDebug` and `lintDebug` pass; the app opens in the emulator without crashes |
 | 2026-12-22 | Version control | OK | First commits pushed to the private GitHub repository `guitakashiba/spam-blocker` |
+| 2026-12-22 | Domain rules | OK | 37 tests pass; `assembleDebug` and `lintDebug` still pass |

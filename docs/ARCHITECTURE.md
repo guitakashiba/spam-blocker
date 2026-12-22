@@ -46,7 +46,7 @@ Two Gradle modules. `:domain` is pure Kotlin, so the compiler prevents business 
 
 :domain                             pure Kotlin
   model/        IncomingCall, PhoneNumber, CallDecision, BlockMode, ScreeningSettings
-  rule/         CallRule, ProtectionDisabledRule, AllowlistRule, UnknownCallerRule
+  rule/         CallRule, defaultCallRules (the order), ProtectionDisabledRule, AllowlistRule, UnknownCallerRule
   repository/   SettingsRepository, AllowlistRepository, CallHistoryRepository (interfaces)
   usecase/      ScreenCallUseCase
 
@@ -130,7 +130,15 @@ The service owns the timeout and error handling. New behavior, such as blocking 
 - **Room `allowlist`:** `number` (primary key), `label`, `created_at`.
 - **DataStore:** `protection_enabled`, `block_mode`.
 
-Numbers are normalized before they are saved or compared. The same Brazilian number can arrive as `+5511999998888`, `011999998888` or `11999998888`. The approach will be driven by tests in the domain phase.
+Numbers are normalized before they are saved or compared, by `PhoneNumber.parse`:
+
+| Input | Stored as |
+|---|---|
+| `+5511999998888`, `11999998888`, `011999998888`, `01511999998888` (with carrier code) | `+5511999998888` |
+| Other international numbers, such as `+1 (415) 555-0100` | `+14155550100` |
+| Short codes, 0800, 0303 and numbers without an area code | Digits only |
+
+National numbers are read as Brazilian. If the app needs other countries, replace this class with Google's libphonenumber.
 
 **Privacy:** no `INTERNET` permission, no analytics, and no phone numbers in release logs. The database is excluded from cloud backup.
 
