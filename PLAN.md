@@ -1,7 +1,7 @@
 # Plan: Spam Blocker
 
 **Goal:** An Android app that blocks incoming calls from numbers not in the user's contacts.
-**Status:** Phase 5 in review
+**Status:** Version 1 works on a real phone. Compatibility tests are postponed
 **Updated:** 2026-12-22
 
 ## Context
@@ -44,7 +44,11 @@
 - [x] (assistant) Onboarding, home, history and allowlist screens. **Validate:** ViewModel tests and a full pass through the app
 
 ### Phase 6: Real phone
-- [ ] (user) Install on a phone and test real calls. **Validate:** a contact rings, an unknown number is blocked, and it still works after a restart
+- [x] (user) Install on a phone and test real calls. **Validate:** a contact rings, an unknown number is blocked, and it still works after a restart
+
+### Phase 7: Compatibility (postponed)
+- [ ] (assistant) Repeat the call tests in the emulator with Android 10 (the oldest supported version) and Android 13. **Validate:** the same results as on Android 17
+- [ ] (user) Test on phones from other manufacturers, when available. **Validate:** blocking still works after a restart
 
 ## Later ideas
 - Allow a second call from the same number within a few minutes
@@ -67,3 +71,4 @@
 | 2026-12-22 | First real block | OK | In the emulator, with the app closed: an unknown number was blocked and a contact rang. Silence mode did not ring. The permission check rejects `READ_CONTACTS` |
 | 2026-12-22 | Local storage | OK | In the emulator: a blocked call was saved, an allowlisted number rang, and with protection off an unknown number rang |
 | 2026-12-22 | User interface | OK | Full pass in the emulator, in English and Portuguese, light and dark: enable, block, allow from history, add, remove, silence, turn off |
+| 2026-12-22 | Real phone | OK | Galaxy S25+ (Android 17, One UI 9), reported by the user: an unknown number was blocked, also after a restart; an allowed number and a contact rang |
