@@ -53,6 +53,14 @@ class PhoneNumberTest {
         assertEquals(expected, phoneNumber(raw).value)
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["11999998888", "0800 123 4567", "190", "+14155550100"])
+    fun `a stored number is read back unchanged`(raw: String) {
+        val number = phoneNumber(raw)
+
+        assertEquals(number, phoneNumber(number.value))
+    }
+
     @Test
     fun `different area codes are different numbers`() {
         assertNotEquals(phoneNumber("11999998888"), phoneNumber("21999998888"))
