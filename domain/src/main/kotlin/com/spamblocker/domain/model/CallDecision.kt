@@ -10,6 +10,9 @@ enum class AllowReason {
     PROTECTION_DISABLED,
     ALLOWLISTED,
     NO_RULE_MATCHED,
+
+    /** The app could not decide in time, or something went wrong. */
+    SCREENING_FAILED,
 }
 
 enum class BlockReason {

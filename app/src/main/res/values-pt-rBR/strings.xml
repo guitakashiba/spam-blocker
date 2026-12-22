@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Spam Blocker</string>
-    <string name="home_placeholder">A proteção de chamadas chega em breve.</string>
+    <string name="enable_protection">Ativar proteção</string>
+    <string name="role_held">Chamadas de números fora dos seus contatos são bloqueadas. Números ocultos não podem ser bloqueados.</string>
+    <string name="role_missing">Escolha este app para filtrar suas chamadas e bloquear números fora dos seus contatos.</string>
+    <string name="role_unavailable">Este aparelho não permite filtrar chamadas.</string>
 </resources>

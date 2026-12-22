@@ -1,3 +1,5 @@
+import com.android.build.api.artifact.SingleArtifact
+
 plugins {
     // AGP 9 compiles Kotlin by itself, so there is no kotlin-android plugin here.
     alias(libs.plugins.android.application)
@@ -30,6 +32,41 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        unitTests.all { it.useJUnitPlatform() }
+    }
+}
+
+/** Fails when the final manifest, including the libraries, requests a permission the app must not have. */
+abstract class CheckForbiddenPermissionsTask : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val mergedManifest: RegularFileProperty
+
+    @get:Input
+    abstract val forbiddenPermissions: ListProperty<String>
+
+    @TaskAction
+    fun check() {
+        val manifest = mergedManifest.get().asFile.readText()
+        val found = forbiddenPermissions.get().filter { "\"$it\"" in manifest }
+        if (found.isNotEmpty()) {
+            throw GradleException("Forbidden permissions in the merged manifest: $found. See docs/ARCHITECTURE.md.")
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val variantName = variant.name.replaceFirstChar(Char::uppercase)
+        val checkPermissions = tasks.register<CheckForbiddenPermissionsTask>("check${variantName}ForbiddenPermissions") {
+            group = "verification"
+            mergedManifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
+            forbiddenPermissions = listOf("android.permission.READ_CONTACTS", "android.permission.INTERNET")
+        }
+        tasks.named("check") { dependsOn(checkPermissions) }
+    }
 }
 
 dependencies {
@@ -43,4 +80,9 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
