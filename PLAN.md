@@ -1,7 +1,7 @@
 # Plan: Spam Blocker
 
 **Goal:** An Android app that blocks incoming calls from numbers not in the user's contacts.
-**Status:** Phase 3 in review
+**Status:** Phase 4 in review
 **Updated:** 2026-12-22
 
 ## Context
@@ -38,7 +38,7 @@
 - [x] (assistant) Screening service, role request, response mapper, manifest check. **Validate:** in the emulator, an unknown number is blocked and a contact rings
 
 ### Phase 4: Data
-- [ ] (assistant) DataStore settings, Room history and allowlist. **Validate:** tests pass; an allowlisted number rings
+- [x] (assistant) DataStore settings, Room history and allowlist. **Validate:** tests pass; an allowlisted number rings
 
 ### Phase 5: Interface
 - [ ] (assistant) Onboarding, home, history and allowlist screens. **Validate:** ViewModel tests and a full pass through the app
@@ -65,3 +65,4 @@
 | 2026-12-22 | Version control | OK | First commits pushed to the private GitHub repository `guitakashiba/spam-blocker` |
 | 2026-12-22 | Domain rules | OK | 37 tests pass; `assembleDebug` and `lintDebug` still pass |
 | 2026-12-22 | First real block | OK | In the emulator, with the app closed: an unknown number was blocked and a contact rang. Silence mode did not ring. The permission check rejects `READ_CONTACTS` |
+| 2026-12-22 | Local storage | OK | In the emulator: a blocked call was saved, an allowlisted number rang, and with protection off an unknown number rang |

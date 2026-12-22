@@ -45,14 +45,15 @@ Two Gradle modules. `:domain` is pure Kotlin, so the compiler prevents business 
 :app  ──depends on──▶  :domain
 
 :domain                             pure Kotlin
-  model/        IncomingCall, PhoneNumber, CallDecision, BlockMode, ScreeningSettings
+  model/        IncomingCall, PhoneNumber, CallDecision, ScreeningSettings, BlockedCall, AllowlistEntry
   rule/         CallRule, defaultCallRules (the order), ProtectionDisabledRule, AllowlistRule, UnknownCallerRule
   repository/   SettingsRepository, AllowlistRepository, CallHistoryRepository (interfaces)
   usecase/      ScreenCallUseCase
 
 :app                                Android
-  telecom/      SpamCallScreeningService, CallScreener, CallResponseMapper, CallScreeningRoleManager
-  data/         Room, DataStore, repository implementations
+  telecom/      SpamCallScreeningService, CallScreener, BlockedCallRecorder, CallResponseMapper,
+                CallScreeningRoleManager
+  data/         database/ (Room), settings/ (DataStore); each has its repository implementations
   ui/           onboarding/, home/, history/, allowlist/, theme/
   di/           Hilt modules
 ```
@@ -128,7 +129,9 @@ class ScreenCallUseCase(private val rules: List<CallRule>) {
 
 - **Room `blocked_calls`:** `id`, `number`, `blocked_at`, `reason`, `mode`.
 - **Room `allowlist`:** `number` (primary key), `label`, `created_at`.
-- **DataStore:** `protection_enabled`, `block_mode`.
+- **DataStore:** `protection_enabled`, `block_mode`. A damaged file goes back to the defaults.
+
+The files in `app/schemas` record each database version. When a table changes, increase the version in `AppDatabase` and add a migration.
 
 Numbers are normalized before they are saved or compared, by `PhoneNumber.parse`:
 
@@ -156,6 +159,7 @@ National numbers are read as Brazilian. If the app needs other countries, replac
 | Unit, `:domain` | Each rule, rule order, default decision, number normalization |
 | Unit, `:app` | ViewModels, timeout and error fallback |
 | Manifest check | `READ_CONTACTS` and `INTERNET` are absent |
+| On a device, `:app` | Room and DataStore repositories, with `gradlew connectedDebugAndroidTest` (it uninstalls the app at the end) |
 | Emulator | Response mapping for each block mode; simulated calls from a contact, an unknown number and an allowlisted number |
 | Real phone | Final check, because manufacturers can change call behavior |
 
