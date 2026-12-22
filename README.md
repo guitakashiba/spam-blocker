@@ -36,7 +36,27 @@ A build check fails if the app ever requests the contacts or internet permission
 
 The app requires Android 10 or later. It has been tested on a Galaxy S25+ (One UI 9) and in the emulator, both with Android 17. Older versions and other manufacturers have not been tested yet.
 
-## Getting started
+## Install on your phone
+
+You need a phone with Android 10 or later. Menu names can vary between manufacturers.
+
+1. On the phone, download the `.apk` file from the [latest release](https://github.com/guitakashiba/spam-blocker/releases/latest). While this repository is private, only people with access can open that page.
+2. Open the file. If Android asks, allow your browser or file manager to install apps, then go back and tap **Install**.
+3. Open **Spam Blocker** and tap **Enable protection**.
+4. Android asks which app should be your default caller ID and spam app. Select **Spam Blocker** and confirm.
+5. To test it, ask someone who is not in your contacts to call you. The call should not ring, and it should appear in **History**.
+
+<img src="docs/images/choose-app.png" width="240" alt="Android dialog that asks to set Spam Blocker as the default caller ID and spam app">
+
+**Why does Android ask this?** Only the app you choose here can screen your calls, and only one app can have this role. Your phone app stays the same. Without this step, nothing is blocked.
+
+**If the installation is blocked:** on Samsung phones, Auto Blocker stops apps from outside the official stores. Turn it off in **Settings > Security and privacy > Auto Blocker**, install the app, and turn it on again. While it is off, the phone does not have that protection.
+
+**To stop blocking:** turn off the switch in the app, or uninstall it. Uninstalling also deletes the history and the allowed numbers.
+
+**To update:** install the new version over the current one. Your data is kept.
+
+## Build from source
 
 You need [Android Studio](https://developer.android.com/studio).
 
