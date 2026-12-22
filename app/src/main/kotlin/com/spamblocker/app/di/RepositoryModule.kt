@@ -1,8 +1,10 @@
 package com.spamblocker.app.di
 
-import com.spamblocker.app.data.DefaultSettingsRepository
-import com.spamblocker.app.data.EmptyAllowlistRepository
+import com.spamblocker.app.data.database.RoomAllowlistRepository
+import com.spamblocker.app.data.database.RoomCallHistoryRepository
+import com.spamblocker.app.data.settings.DataStoreSettingsRepository
 import com.spamblocker.domain.repository.AllowlistRepository
+import com.spamblocker.domain.repository.CallHistoryRepository
 import com.spamblocker.domain.repository.SettingsRepository
 import dagger.Binds
 import dagger.Module
@@ -14,8 +16,11 @@ import dagger.hilt.components.SingletonComponent
 interface RepositoryModule {
 
     @Binds
-    fun settingsRepository(implementation: DefaultSettingsRepository): SettingsRepository
+    fun settingsRepository(implementation: DataStoreSettingsRepository): SettingsRepository
 
     @Binds
-    fun allowlistRepository(implementation: EmptyAllowlistRepository): AllowlistRepository
+    fun allowlistRepository(implementation: RoomAllowlistRepository): AllowlistRepository
+
+    @Binds
+    fun callHistoryRepository(implementation: RoomCallHistoryRepository): CallHistoryRepository
 }

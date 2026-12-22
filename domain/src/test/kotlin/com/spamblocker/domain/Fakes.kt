@@ -1,20 +1,38 @@
 package com.spamblocker.domain
 
+import com.spamblocker.domain.model.AllowlistEntry
+import com.spamblocker.domain.model.BlockMode
 import com.spamblocker.domain.model.IncomingCall
 import com.spamblocker.domain.model.PhoneNumber
 import com.spamblocker.domain.model.ScreeningSettings
 import com.spamblocker.domain.repository.AllowlistRepository
 import com.spamblocker.domain.repository.SettingsRepository
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import java.time.Instant
 
 class FakeSettingsRepository(settings: ScreeningSettings = ScreeningSettings()) : SettingsRepository {
-    override val settings = flowOf(settings)
+    override val settings = MutableStateFlow(settings)
+
+    override suspend fun setProtectionEnabled(enabled: Boolean) =
+        settings.update { it.copy(protectionEnabled = enabled) }
+
+    override suspend fun setBlockMode(mode: BlockMode) =
+        settings.update { it.copy(blockMode = mode) }
 }
 
 class FakeAllowlistRepository(vararg rawNumbers: String) : AllowlistRepository {
-    private val numbers = rawNumbers.map(::phoneNumber)
+    override val entries = MutableStateFlow(
+        rawNumbers.map { AllowlistEntry(phoneNumber(it), label = null, createdAt = Instant.EPOCH) },
+    )
 
-    override suspend fun contains(number: PhoneNumber) = number in numbers
+    override suspend fun contains(number: PhoneNumber) = entries.value.any { it.number == number }
+
+    override suspend fun save(entry: AllowlistEntry) =
+        entries.update { current -> current.filterNot { it.number == entry.number } + entry }
+
+    override suspend fun remove(number: PhoneNumber) =
+        entries.update { current -> current.filterNot { it.number == number } }
 }
 
 fun phoneNumber(raw: String): PhoneNumber = requireNotNull(PhoneNumber.parse(raw))
