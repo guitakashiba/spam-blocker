@@ -39,8 +39,9 @@ class DataStoreSettingsRepositoryTest {
     fun changesAreSavedIndependently() = runTest {
         repository.setProtectionEnabled(false)
         repository.setBlockMode(BlockMode.SILENCE)
+        repository.setAllowRepeatedCalls(true)
 
-        assertEquals(ScreeningSettings(protectionEnabled = false, BlockMode.SILENCE), repository.settings.first())
+        assertEquals(ScreeningSettings(false, BlockMode.SILENCE, true), repository.settings.first())
     }
 
     @Test

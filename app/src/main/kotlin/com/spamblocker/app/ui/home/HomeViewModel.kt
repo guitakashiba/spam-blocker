@@ -28,4 +28,8 @@ class HomeViewModel @Inject constructor(
     fun onBlockModeSelected(mode: BlockMode) {
         viewModelScope.launch { settingsRepository.setBlockMode(mode) }
     }
+
+    fun onAllowRepeatedCallsToggled(allow: Boolean) {
+        viewModelScope.launch { settingsRepository.setAllowRepeatedCalls(allow) }
+    }
 }

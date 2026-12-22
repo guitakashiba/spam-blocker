@@ -49,6 +49,7 @@ fun HomeScreen(
         onRequestRole = onRequestRole,
         onProtectionToggled = viewModel::onProtectionToggled,
         onBlockModeSelected = viewModel::onBlockModeSelected,
+        onAllowRepeatedCallsToggled = viewModel::onAllowRepeatedCallsToggled,
         modifier = modifier,
     )
 }
@@ -60,15 +61,27 @@ private fun HomeContent(
     onRequestRole: () -> Unit,
     onProtectionToggled: (Boolean) -> Unit,
     onBlockModeSelected: (BlockMode) -> Unit,
+    onAllowRepeatedCallsToggled: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ScreenLayout(title = stringResource(R.string.app_name), modifier = modifier) {
         Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
             // Without the role nothing is blocked, so the options would be misleading.
             if (roleStatus == CallScreeningRoleStatus.HELD) {
-                ProtectionSwitch(settings.protectionEnabled, onProtectionToggled)
+                SettingSwitch(
+                    title = R.string.protection,
+                    description = if (settings.protectionEnabled) R.string.protection_on else R.string.protection_off,
+                    checked = settings.protectionEnabled,
+                    onToggled = onProtectionToggled,
+                )
                 if (settings.protectionEnabled) {
                     BlockModeOptions(settings.blockMode, onBlockModeSelected)
+                    SettingSwitch(
+                        title = R.string.repeated_calls,
+                        description = R.string.repeated_calls_description,
+                        checked = settings.allowRepeatedCalls,
+                        onToggled = onAllowRepeatedCallsToggled,
+                    )
                 }
             } else {
                 RoleWarning(roleStatus, onRequestRole)
@@ -84,16 +97,19 @@ private fun HomeContent(
 }
 
 @Composable
-private fun ProtectionSwitch(enabled: Boolean, onToggled: (Boolean) -> Unit) {
+private fun SettingSwitch(
+    @StringRes title: Int,
+    @StringRes description: Int,
+    checked: Boolean,
+    onToggled: (Boolean) -> Unit,
+) {
     ListItem(
-        supportingContent = {
-            Text(stringResource(if (enabled) R.string.protection_on else R.string.protection_off))
-        },
+        supportingContent = { Text(stringResource(description)) },
         // The whole row is the control, so the switch itself has no click action.
-        trailingContent = { Switch(checked = enabled, onCheckedChange = null) },
-        modifier = Modifier.toggleable(value = enabled, role = Role.Switch, onValueChange = onToggled),
+        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+        modifier = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onToggled),
     ) {
-        Text(stringResource(R.string.protection))
+        Text(stringResource(title))
     }
 }
 
@@ -159,6 +175,6 @@ private val BlockMode.description: Int
 @Composable
 private fun HomeContentPreview() {
     SpamBlockerTheme {
-        HomeContent(CallScreeningRoleStatus.HELD, ScreeningSettings(), {}, {}, {})
+        HomeContent(CallScreeningRoleStatus.HELD, ScreeningSettings(), {}, {}, {}, {})
     }
 }

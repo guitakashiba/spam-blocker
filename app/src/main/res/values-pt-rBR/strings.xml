@@ -20,6 +20,8 @@
     <string name="mode_reject_description">A chamada é desligada.</string>
     <string name="mode_silence">Silenciar a chamada</string>
     <string name="mode_silence_description">A chamada aparece na tela sem tocar.</string>
+    <string name="repeated_calls">Deixar tocar quem insiste</string>
+    <string name="repeated_calls_description">Se um número bloqueado ligar de novo em até 5 minutos, a chamada toca. Ajuda em emergências, mas spam insistente também passa.</string>
     <string name="hidden_numbers_note">O Android não permite que apps bloqueiem números ocultos. As chamadas bloqueadas também aparecem no registro do app de telefone.</string>
     <string name="history_title">Chamadas bloqueadas</string>
     <string name="history_empty">Nenhuma chamada bloqueada ainda.</string>

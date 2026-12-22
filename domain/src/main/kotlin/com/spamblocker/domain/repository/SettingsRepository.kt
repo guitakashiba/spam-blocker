@@ -11,4 +11,6 @@ interface SettingsRepository {
     suspend fun setProtectionEnabled(enabled: Boolean)
 
     suspend fun setBlockMode(mode: BlockMode)
+
+    suspend fun setAllowRepeatedCalls(allow: Boolean)
 }

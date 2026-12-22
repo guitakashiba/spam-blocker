@@ -36,8 +36,9 @@ class ViewModelsTest {
 
         viewModel.onProtectionToggled(false)
         viewModel.onBlockModeSelected(BlockMode.SILENCE)
+        viewModel.onAllowRepeatedCallsToggled(true)
 
-        assertEquals(ScreeningSettings(false, BlockMode.SILENCE), viewModel.settings.filterNotNull().first())
+        assertEquals(ScreeningSettings(false, BlockMode.SILENCE, true), viewModel.settings.filterNotNull().first())
     }
 
     @Test

@@ -21,6 +21,9 @@ class FakeSettingsRepository(settings: ScreeningSettings = ScreeningSettings()) 
 
     override suspend fun setBlockMode(mode: BlockMode) =
         settings.update { it.copy(blockMode = mode) }
+
+    override suspend fun setAllowRepeatedCalls(allow: Boolean) =
+        settings.update { it.copy(allowRepeatedCalls = allow) }
 }
 
 class FakeAllowlistRepository(vararg rawNumbers: String) : AllowlistRepository {
@@ -39,6 +42,9 @@ class FakeAllowlistRepository(vararg rawNumbers: String) : AllowlistRepository {
 
 class FakeCallHistoryRepository(vararg calls: BlockedCall) : CallHistoryRepository {
     override val blockedCalls = MutableStateFlow(calls.toList())
+
+    override suspend fun wasBlockedSince(number: PhoneNumber, since: Instant) =
+        blockedCalls.value.any { it.number == number && it.blockedAt >= since }
 
     override suspend fun add(call: BlockedCall) = blockedCalls.update { listOf(call) + it }
 }
