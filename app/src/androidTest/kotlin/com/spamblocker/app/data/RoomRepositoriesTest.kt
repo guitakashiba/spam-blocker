@@ -55,6 +55,16 @@ class RoomRepositoriesTest {
     }
 
     @Test
+    fun recentBlockIsFoundByNumberAndTime() = runTest {
+        val repository = RoomCallHistoryRepository(database.blockedCallDao())
+        repository.add(BlockedCall(number("11999998888"), now, BlockReason.UNKNOWN_CALLER, BlockMode.REJECT))
+
+        assertTrue(repository.wasBlockedSince(number("+5511999998888"), now))
+        assertFalse(repository.wasBlockedSince(number("+5511999998888"), now.plusMillis(1)))
+        assertFalse(repository.wasBlockedSince(number("+5521999998888"), now))
+    }
+
+    @Test
     fun dataSurvivesClosingTheDatabase() = runTest {
         val entry = AllowlistEntry(number("11999998888"), "School", now)
         RoomAllowlistRepository(database.allowlistDao()).save(entry)

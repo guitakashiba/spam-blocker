@@ -20,6 +20,8 @@
     <string name="mode_reject_description">The call is disconnected.</string>
     <string name="mode_silence">Silence the call</string>
     <string name="mode_silence_description">The call appears on the screen without ringing.</string>
+    <string name="repeated_calls">Let repeated calls ring</string>
+    <string name="repeated_calls_description">If a blocked number calls again within 5 minutes, the call rings. This helps in emergencies, but insistent spam callers also get through.</string>
     <string name="hidden_numbers_note">Android does not let apps block hidden numbers. Blocked calls also appear in the call log of your phone app.</string>
     <string name="history_title">Blocked calls</string>
     <string name="history_empty">No calls blocked yet.</string>
