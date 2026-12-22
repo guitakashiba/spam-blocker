@@ -1,8 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Spam Blocker</string>
+    <string name="tab_home">Protection</string>
+    <string name="tab_history">History</string>
+    <string name="tab_allowlist">Allowed</string>
+    <string name="onboarding_title">Block unknown callers</string>
+    <string name="onboarding_blocking">Calls from numbers outside your contacts are blocked, even when this app is closed.</string>
+    <string name="onboarding_allowlist">Waiting for a delivery or a call from a hospital? Allow specific numbers or turn off protection at any time.</string>
+    <string name="onboarding_privacy">The app does not read your contacts and does not use the internet.</string>
     <string name="enable_protection">Enable protection</string>
-    <string name="role_held">Calls from numbers outside your contacts are blocked. Hidden numbers cannot be blocked.</string>
-    <string name="role_missing">Choose this app to screen your calls and block numbers outside your contacts.</string>
+    <string name="not_now">Not now</string>
+    <string name="role_missing">Calls are not being blocked. Choose this app to screen your calls.</string>
     <string name="role_unavailable">This device does not support call screening.</string>
+    <string name="protection">Block unknown callers</string>
+    <string name="protection_on">Only contacts and allowed numbers can call you.</string>
+    <string name="protection_off">All calls ring normally.</string>
+    <string name="block_mode">When an unknown number calls</string>
+    <string name="mode_reject">Reject the call</string>
+    <string name="mode_reject_description">The call is disconnected.</string>
+    <string name="mode_silence">Silence the call</string>
+    <string name="mode_silence_description">The call appears on the screen without ringing.</string>
+    <string name="hidden_numbers_note">Android does not let apps block hidden numbers. Blocked calls also appear in the call log of your phone app.</string>
+    <string name="history_title">Blocked calls</string>
+    <string name="history_empty">No calls blocked yet.</string>
+    <string name="allow">Allow</string>
+    <string name="allowed">Allowed</string>
+    <string name="allowlist_title">Allowed numbers</string>
+    <string name="allowlist_empty">Numbers you add here can always call you. Your contacts are already allowed.</string>
+    <string name="add_number">Add number</string>
+    <string name="remove_number">Remove %1$s</string>
+    <string name="number">Phone number</string>
+    <string name="number_hint">Include the area code.</string>
+    <string name="number_invalid">Enter a phone number.</string>
+    <string name="number_missing_area_code">The area code is missing.</string>
+    <string name="name_optional">Name (optional)</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
 </resources>

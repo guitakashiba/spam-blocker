@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -59,6 +60,13 @@ class PhoneNumberTest {
         val number = phoneNumber(raw)
 
         assertEquals(number, phoneNumber(number.value))
+    }
+
+    @Test
+    fun `mobile number without an area code is detected`() {
+        assertTrue(phoneNumber("99999-8888").isMissingAreaCode)
+        assertFalse(phoneNumber("11 99999-8888").isMissingAreaCode)
+        assertFalse(phoneNumber("4004-1234").isMissingAreaCode)
     }
 
     @Test

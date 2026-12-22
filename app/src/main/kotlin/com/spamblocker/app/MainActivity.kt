@@ -10,7 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.spamblocker.app.telecom.CallScreeningRoleManager
 import com.spamblocker.app.telecom.CallScreeningRoleStatus
-import com.spamblocker.app.ui.HomeScreen
+import com.spamblocker.app.ui.MainScreen
 import com.spamblocker.app.ui.theme.SpamBlockerTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SpamBlockerTheme {
-                HomeScreen(
+                MainScreen(
                     roleStatus = roleStatus,
                     onRequestRole = { roleRequest.launch(roleManager.createRequestIntent()) },
                 )

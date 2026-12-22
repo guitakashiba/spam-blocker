@@ -2,10 +2,12 @@ package com.spamblocker.domain
 
 import com.spamblocker.domain.model.AllowlistEntry
 import com.spamblocker.domain.model.BlockMode
+import com.spamblocker.domain.model.BlockedCall
 import com.spamblocker.domain.model.IncomingCall
 import com.spamblocker.domain.model.PhoneNumber
 import com.spamblocker.domain.model.ScreeningSettings
 import com.spamblocker.domain.repository.AllowlistRepository
+import com.spamblocker.domain.repository.CallHistoryRepository
 import com.spamblocker.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -33,6 +35,12 @@ class FakeAllowlistRepository(vararg rawNumbers: String) : AllowlistRepository {
 
     override suspend fun remove(number: PhoneNumber) =
         entries.update { current -> current.filterNot { it.number == number } }
+}
+
+class FakeCallHistoryRepository(vararg calls: BlockedCall) : CallHistoryRepository {
+    override val blockedCalls = MutableStateFlow(calls.toList())
+
+    override suspend fun add(call: BlockedCall) = blockedCalls.update { listOf(call) + it }
 }
 
 fun phoneNumber(raw: String): PhoneNumber = requireNotNull(PhoneNumber.parse(raw))

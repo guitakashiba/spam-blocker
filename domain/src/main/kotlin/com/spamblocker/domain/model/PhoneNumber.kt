@@ -9,6 +9,10 @@ package com.spamblocker.domain.model
 @JvmInline
 value class PhoneNumber private constructor(val value: String) {
 
+    /** True for a Brazilian mobile number typed without its area code, such as 99999-8888. */
+    val isMissingAreaCode: Boolean
+        get() = MOBILE_WITHOUT_AREA_CODE.matches(value)
+
     /** Hides most of the number, so that it does not leak into logs by accident. */
     override fun toString(): String = "PhoneNumber(***${value.takeLast(VISIBLE_DIGITS)})"
 
@@ -20,6 +24,8 @@ value class PhoneNumber private constructor(val value: String) {
 
         /** Optional prefix: country code 55, or the trunk digit 0 with or without a carrier code. */
         private val BRAZILIAN_FORMAT = Regex("(?:55|0(?:[1-9][0-9])?)?($BRAZILIAN_NUMBER)")
+
+        private val MOBILE_WITHOUT_AREA_CODE = Regex("9[0-9]{8}")
 
         /** Returns null when [raw] has no digits. */
         fun parse(raw: String): PhoneNumber? {

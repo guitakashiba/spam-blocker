@@ -2,6 +2,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    // Shares the fake repositories with the tests of :app.
+    `java-test-fixtures`
 }
 
 java {
